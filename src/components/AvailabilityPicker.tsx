@@ -1,5 +1,6 @@
 "use client";
 
+import { apiUrl } from "@/lib/api-base";
 import { useEffect, useMemo, useState } from "react";
 import { addDays, todayIST } from "@/lib/dates";
 
@@ -30,7 +31,7 @@ export function AvailabilityPicker({ suite, checkIn, checkOut, onChange, refresh
   useEffect(() => {
     if (!suite) return;
     let stale = false;
-    fetch(`/api/availability?suite=${encodeURIComponent(suite)}`, { cache: "no-store" })
+    fetch(apiUrl(`/api/availability?suite=${encodeURIComponent(suite)}`), { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((d: { taken: string[] }) => !stale && setResult({ key, taken: new Set(d.taken), failed: false }))
       .catch(() => !stale && setResult({ key, taken: new Set(), failed: true }));

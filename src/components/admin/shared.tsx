@@ -1,5 +1,6 @@
 "use client";
 
+import { apiCredentials, apiUrl } from "@/lib/api-base";
 import type { ReactNode } from "react";
 import { useContent } from "../ContentProvider";
 
@@ -53,7 +54,7 @@ export const inr = (n?: number) => (typeof n === "number" ? "₹" + n.toLocaleSt
 
 /** Small fetch helper that returns parsed JSON and throws the API's error message. */
 export async function api<T = unknown>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, { ...init, headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) } });
+  const res = await fetch(apiUrl(url), { credentials: apiCredentials, ...init, headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) } });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error((data as { error?: string }).error || `Request failed (${res.status})`);
   return data as T;

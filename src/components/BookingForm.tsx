@@ -1,5 +1,6 @@
 "use client";
 
+import { apiUrl } from "@/lib/api-base";
 import { AnimatePresence, motion } from "motion/react";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -65,7 +66,7 @@ export function BookingForm() {
     if (!checkin || !checkout) return setError("Please choose your check-in and check-out dates on the calendar.");
     setBusy(true);
     try {
-      const res = await fetch("/api/bookings", {
+      const res = await fetch(apiUrl("/api/bookings"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ suite, checkIn: checkin, checkOut: checkout, guests: Number(guests), name, phone, email, notes }),

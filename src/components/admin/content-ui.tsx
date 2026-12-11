@@ -1,5 +1,6 @@
 "use client";
 
+import { apiCredentials, apiUrl } from "@/lib/api-base";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { ContentRecord } from "@/lib/content";
@@ -64,7 +65,7 @@ export async function uploadPhoto(file: File): Promise<string> {
   const blob = await shrink(file);
   const form = new FormData();
   form.append("file", blob, file.name.replace(/\.\w+$/, "") + (blob.type === "image/jpeg" ? ".jpg" : ""));
-  const res = await fetch("/api/admin/media", { method: "POST", body: form });
+  const res = await fetch(apiUrl("/api/admin/media"), { method: "POST", body: form, credentials: apiCredentials });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error((data as { error?: string }).error || "Upload failed. Please try again.");
   return (data as { url: string }).url;

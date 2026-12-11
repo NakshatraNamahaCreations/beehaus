@@ -2,6 +2,9 @@ import { jwtVerify, SignJWT } from "jose";
 import { cookies } from "next/headers";
 
 export const ADMIN_COOKIE = "bh_admin";
+// Set COOKIE_SAMESITE=none when the admin panel and the API are on different sites
+// (for example a vercel.app admin calling api.bhaus.in). Not needed for bhaus.in + api.bhaus.in.
+const CROSS_SITE = process.env.COOKIE_SAMESITE === "none";
 const MAX_AGE = 60 * 60 * 12; // 12 hours
 
 function secret() {
@@ -22,15 +25,20 @@ export async function signAdmin(admin: { id: string; email: string; name: string
 export async function setAdminCookie(token: string) {
   (await cookies()).set(ADMIN_COOKIE, token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    secure: CROSS_SITE || process.env.NODE_ENV === "production",
+    sameSite: CROSS_SITE ? "none" : "lax",
     path: "/",
     maxAge: MAX_AGE,
   });
 }
 
 export async function clearAdminCookie() {
-  (await cookies()).set(ADMIN_COOKIE, "", { path: "/", maxAge: 0 });
+  (await cookies()).set(ADMIN_COOKIE, "", {
+    path: "/",
+    maxAge: 0,
+    secure: CROSS_SITE || process.env.NODE_ENV === "production",
+    sameSite: CROSS_SITE ? "none" : "lax",
+  });
 }
 
 /** The signed-in admin, or null. */
