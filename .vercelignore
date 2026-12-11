@@ -1,0 +1,8 @@
+.next.zip
+.next
+node_modules
+.netlify
+.agents
+.env*
+!.env.example
+tsconfig.tsbuildinfo

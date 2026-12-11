@@ -1,26 +1,212 @@
 @import "tailwindcss";
+@import "lenis/dist/lenis.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Variants for short (laptop-height) screens, so the hero always fits one screen */
+@custom-variant short (@media (max-height: 780px));
+@custom-variant shorter (@media (max-height: 680px));
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* Polished palette: clean warm white, true charcoal, champagne gold */
+  --color-cream: #faf8f4;
+  --color-ivory: #fdfcfa;
+  --color-sand: #f3eee6;
+  --color-honey: #c8a35a;
+  --color-honey-light: #e2c68e;
+  --color-honey-deep: #9a7836;
+  --color-espresso: #1c1b19;
+  --color-ink: #111110;
+  --color-bark: #6e6a63;
+  /* Headings: Verdana (system font; Tahoma/DejaVu as fallbacks) */
+  --font-serif: Verdana, Geneva, Tahoma, "DejaVu Sans", sans-serif;
+  --font-sans: var(--font-poppins);
+  --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-ivory);
+  color: var(--color-espresso);
+  font-family: var(--font-poppins), system-ui, sans-serif;
+  font-weight: 300;
+}
+
+::selection {
+  background: var(--color-honey);
+  color: var(--color-ink);
+}
+
+/* Film-grain overlay for a tactile, printed feel */
+body::after {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.eyebrow {
+  font-family: var(--font-poppins);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--color-honey-deep);
+}
+
+/* In the components layer so utilities (font-normal, leading-*) can override */
+@layer components {
+  .display {
+    font-family: Verdana, Geneva, Tahoma, "DejaVu Sans", sans-serif;
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: 0.03em;
+  }
+}
+
+/* Accent words: Playfair italic.
+   In the components layer so text-size utilities can still override it. */
+@layer components {
+  .accent-script {
+    font-family: Verdana, Geneva, Tahoma, "DejaVu Sans", sans-serif;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.03em;
+  }
+}
+
+.text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px currentColor;
+}
+
+/* Arched image frame, a boutique-hotel signature */
+.arch {
+  border-radius: 999px 999px 0 0;
+}
+
+.hairline {
+  background: linear-gradient(90deg, transparent, var(--color-honey), transparent);
+  height: 1px;
+}
+
+.honeycomb {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 66L0 50V16L28 0l28 16v34L28 66zm0 32V66' fill='none' stroke='%23c99a45' stroke-opacity='0.12' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee { animation: marquee 40s linear infinite; }
+.marquee-reverse { animation: marquee 40s linear infinite reverse; }
+
+@keyframes kenburns {
+  from { transform: scale(1.18); }
+  to { transform: scale(1); }
+}
+.kenburns { animation: kenburns 2.8s var(--ease-lux) both; }
+
+@keyframes scrollcue {
+  0% { transform: scaleY(0); transform-origin: top; }
+  50% { transform: scaleY(1); transform-origin: top; }
+  51% { transform: scaleY(1); transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+.scrollcue { animation: scrollcue 2.2s var(--ease-lux) infinite; }
+
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+.spin-slow { animation: spin-slow 18s linear infinite; transform-origin: center; }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.float { animation: float 5s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee, .marquee-reverse, .kenburns, .scrollcue, .spin-slow, .float { animation: none; }
+}
+
+/* Crisper, richer photos: a touch of contrast and colour, and high-quality scaling */
+main img,
+footer img {
+  filter: contrast(1.05) saturate(1.08);
+  image-rendering: high-quality;
+}
+
+/* ── Booking bar: a light that travels around the thin gold border ── */
+@property --glow-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.border-glow {
+  background: conic-gradient(
+    from var(--glow-angle),
+    rgba(201, 154, 69, 0.45) 0deg,
+    rgba(201, 154, 69, 0.45) 250deg,
+    #f3dc9c 300deg,
+    rgba(201, 154, 69, 0.45) 350deg
+  );
+  animation: glow-spin 6s linear infinite;
+}
+@keyframes glow-spin {
+  to { --glow-angle: 360deg; }
+}
+
+/* ── Light sweep across gold buttons ── */
+.shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: shine 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes shine {
+  0%, 60% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+
+/* ── Honey particles drifting up through the hero ── */
+@keyframes rise {
+  0% { transform: translate3d(0, 0, 0) scale(0.6); opacity: 0; }
+  15% { opacity: var(--o, 0.8); }
+  85% { opacity: var(--o, 0.8); }
+  100% { transform: translate3d(var(--dx, 20px), -75vh, 0) scale(1); opacity: 0; }
+}
+.particle {
+  position: absolute;
+  bottom: -10px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #f3dc9c 0%, rgba(217, 174, 74, 0.6) 45%, transparent 70%);
+  filter: blur(0.5px);
+  animation: rise var(--d, 12s) linear infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+/* ── WhatsApp pulse ── */
+@keyframes ping-ring {
+  0% { transform: scale(1); opacity: 0.55; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+.ping-ring { animation: ping-ring 2.2s cubic-bezier(0, 0, 0.2, 1) infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .border-glow, .shine::after, .particle, .ping-ring { animation: none; }
+  .particle { display: none; }
+}
+
+/* ── Small screens ── */
+@media (max-width: 767px) {
+  /* 16px form text stops iPhones zooming in when a field is tapped */
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px; }
+  /* Lift the floating buttons above a page's sticky booking bar */
+  body:has(.mobile-book-bar) .float-btn { bottom: 5.75rem; }
+  body:has(.mobile-book-bar) .float-btn-top { bottom: 10.25rem; }
+}
+@media (max-width: 767px) {
+  body:has(.mobile-book-bar) footer { padding-bottom: 5rem; }
 }
